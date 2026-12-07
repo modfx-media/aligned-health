@@ -16,6 +16,11 @@ export async function generateStaticParams(): Promise<{ city: string }[]> {
 
 export const dynamicParams = false;
 
+const LAGUNA_HILLS_HUB_TITLE =
+  "Laguna Hills Chiropractic & Recovery Care · Aligned Health";
+const LAGUNA_HILLS_HUB_DESCRIPTION =
+  "Chiropractic and recovery care for Laguna Hills residents: one-on-one visits with Dr. Dustin Hack and Dr. Tara Hadden, spinal decompression, and PPO checks.";
+
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
@@ -24,9 +29,13 @@ export async function generateMetadata({
   if (!location) return { title: "Not Found" };
 
   const url = `/areas-we-serve/${location.slug}`;
-  const title = `Chiropractor in ${location.name}, CA · Aligned Health`;
+  // The home-city hub must not compete with the homepage for
+  // "chiropractor laguna hills", so it gets its own title and description.
+  const title = location.home
+    ? LAGUNA_HILLS_HUB_TITLE
+    : `Chiropractor in ${location.name}, CA · Aligned Health`;
   const description = location.home
-    ? `Laguna Hills chiropractic care with Dr. Dustin Hack and Dr. Tara Hadden. One-on-one visits, spinal decompression, and most PPO plans verified before you book.`
+    ? LAGUNA_HILLS_HUB_DESCRIPTION
     : `Chiropractor for ${location.name} patients at our Laguna Hills office. Drive is about ${location.driveMinutes} minutes via ${location.freeway}. Most PPO plans accepted.`;
   const image = "/images/about/about-hero-office.jpg";
 

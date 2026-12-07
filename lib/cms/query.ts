@@ -37,6 +37,10 @@ export async function queryRoutedContentByPath(
 
 export type CMSSitemapFlags = {
   path: string;
+  /** Routing collection the document lives in (e.g. "posts"). */
+  collection?: string;
+  /** Scheduled publish date, for posts. */
+  datePublished?: string;
   noIndex?: boolean;
   excludeFromSitemap?: boolean;
   updatedAt?: string;
@@ -68,6 +72,11 @@ export async function querySitemapFlags(): Promise<CMSSitemapFlags[]> {
         if (typeof record.path !== "string") continue;
         flags.push({
           path: record.path,
+          collection,
+          datePublished:
+            typeof record.datePublished === "string"
+              ? record.datePublished
+              : undefined,
           noIndex: Boolean(meta.noIndex ?? record.noIndex),
           excludeFromSitemap: Boolean(
             meta.excludeFromSitemap ?? record.excludeFromSitemap,

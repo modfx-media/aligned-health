@@ -6,6 +6,7 @@ import { ROUTES, SITE_URL } from "@/lib/site";
 import { getPublishedSitePosts } from "@/lib/ranked/site-posts";
 import { getAllServices } from "@/lib/services";
 import { LOCATIONS } from "@/lib/locations";
+import { missingCmsPostPaths } from "@/lib/sitemap-posts";
 
 /**
  * Sitemap lists URLs only. Google ignores changefreq and priority.
@@ -26,6 +27,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `${SITE_URL}/blog/${post.slug}`,
     lastModified: new Date(post.dateModified ?? post.datePublished),
   }));
+
+  // Live CMS posts the list above missed (see lib/sitemap-posts.ts).
+  const listedPostPaths = new Set(posts.map((post) => `/blog/${post.slug}`));
+  const missingPostEntries: MetadataRoute.Sitemap = missingCmsPostPaths(
+    flags,
+    listedPostPaths,
+  ).map((path) => ({ url: `${SITE_URL}${path}` }));
 
   const serviceEntries: MetadataRoute.Sitemap = getAllServices().map(
     (service) => ({
@@ -50,6 +58,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...cityEntries,
     ...cityServiceEntries,
     ...postEntries,
+    ...missingPostEntries,
   ]
     .filter((entry) => {
       const path = entry.url.replace(SITE_URL, "") || "/";

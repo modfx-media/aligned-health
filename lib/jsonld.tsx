@@ -1,6 +1,4 @@
 import { LOCATIONS } from "@/lib/locations";
-import { getDisplayedGoogleReviews } from "@/lib/google-reviews";
-import { isFiveStarReview } from "@/lib/reviews";
 import { CLINIC, SITE_URL, absoluteUrl, HOURS, MAPS_URL } from "@/lib/site";
 
 export function JsonLd({ data }: { data: unknown }) {
@@ -118,8 +116,6 @@ export async function PageChromeJsonLd({
  * Do not point `url` at inner routes — that collides with `@id`.
  */
 export async function ClinicJsonLd() {
-  const { reviews, meta } = await getDisplayedGoogleReviews();
-
   const schema: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": ["MedicalClinic", "Chiropractor", "LocalBusiness"],
@@ -219,29 +215,9 @@ export async function ClinicJsonLd() {
     hasMap: MAPS_URL,
   };
 
-  if (meta.rating > 0 && meta.reviewCount > 0) {
-    schema.aggregateRating = {
-      "@type": "AggregateRating",
-      ratingValue: meta.rating,
-      reviewCount: meta.reviewCount,
-      bestRating: 5,
-      worstRating: 1,
-    };
-  }
-
-  const visible = reviews.filter(isFiveStarReview);
-  if (visible.length > 0) {
-    schema.review = visible.map((review) => ({
-      "@type": "Review",
-      author: { "@type": "Person", name: review.name },
-      reviewBody: review.quote,
-      reviewRating: {
-        "@type": "Rating",
-        ratingValue: "5",
-        bestRating: "5",
-      },
-    }));
-  }
+  // No aggregateRating / review here: Google's review-snippet rules do not
+  // allow marking up reviews pulled from another site (Google Places) or
+  // self-serving LocalBusiness reviews. The visible review widget is unchanged.
 
   return (
     <>
