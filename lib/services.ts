@@ -1392,7 +1392,7 @@ export const SERVICES: readonly Service[] = [
   metaTitle:
    "Auto Accident & Personal Injury Chiropractor in Laguna Hills · Aligned Health",
   metaDescription:
-   "Post-accident chiropractic care for whiplash, neck, and back injuries in Laguna Hills, CA. Schedule now, auto insurance and attorney lien accepted. Serving South Orange County.",
+   "Auto accident chiropractor in Laguna Hills, serving South Orange County. Care for whiplash, neck, and back injuries. Auto insurance and attorney liens accepted.",
   keywords: [
    "auto accident chiropractor laguna hills",
    "personal injury chiropractor laguna hills",
