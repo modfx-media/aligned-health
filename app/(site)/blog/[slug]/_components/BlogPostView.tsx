@@ -10,10 +10,7 @@ import {
   type Variants,
 } from "motion/react";
 import { useRef } from "react";
-import {
-  formatPostDate,
-  type BlogPost,
-} from "@/lib/blog";
+import type { BlogPost } from "@/lib/blog";
 import { getServiceBySlug } from "@/lib/services";
 import { PostCard } from "@/app/(site)/blog/_components/PostCard";
 import { RichText } from "@/app/(site)/blog/_components/RichText";
@@ -152,9 +149,6 @@ export function BlogPostView({
                 />
                 <span>{post.author.name}</span>
               </div>
-              <time dateTime={post.datePublished}>
-                {formatPostDate(post.datePublished)}
-              </time>
               <span>{post.readingTime} min read</span>
             </motion.div>
           </div>
