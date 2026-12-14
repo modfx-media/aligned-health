@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { formatPostDate, type BlogPost } from "@/lib/blog";
+import type { BlogPost } from "@/lib/blog";
 
 /**
  * Shared blog post card. Used on /blog and on the homepage BlogPreview.
@@ -82,10 +82,6 @@ export function PostCard({
  link stays anchored to the bottom of every card. */}
  <div className="flex flex-1 flex-col gap-3 p-6 md:p-7">
  <div className="flex items-center gap-3 text-[0.62rem] uppercase tracking-[0.22em] text-mocha">
- <time dateTime={post.datePublished}>
- {formatPostDate(post.datePublished)}
- </time>
- <span aria-hidden="true" className="block h-px w-6 bg-tan/60" />
  <span>{post.readingTime} min read</span>
  </div>
  <h3
