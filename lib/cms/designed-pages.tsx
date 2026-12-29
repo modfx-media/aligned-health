@@ -328,6 +328,39 @@ export function DesignedPrivacyPage() {
               </div>
               <div>
                 <h2 className="font-serif text-2xl text-espresso md:text-3xl">
+                  Microsoft Clarity
+                </h2>
+                <p className="mt-4">
+                  We partner with Microsoft Clarity and Microsoft Advertising
+                  to capture how you use and interact with our website through
+                  behavioral metrics, heatmaps, and session replay to improve
+                  and market our products/services.
+                </p>
+                <p className="mt-4">
+                  Website usage data is captured using first- and third-party
+                  cookies and other tracking technologies to determine the
+                  popularity of products/services and online activity.
+                </p>
+                <p className="mt-4">
+                  We also use this information for site optimization,
+                  fraud/security purposes, and advertising.
+                </p>
+                <p className="mt-4">
+                  For more information about how Microsoft collects and uses
+                  your data, visit the{" "}
+                  <a
+                    href="https://privacy.microsoft.com/en-US/privacystatement"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline decoration-tan underline-offset-4 hover:text-espresso"
+                  >
+                    Microsoft Privacy Statement
+                  </a>
+                  .
+                </p>
+              </div>
+              <div>
+                <h2 className="font-serif text-2xl text-espresso md:text-3xl">
                   Third-party content on this site
                 </h2>
                 <p className="mt-4">
