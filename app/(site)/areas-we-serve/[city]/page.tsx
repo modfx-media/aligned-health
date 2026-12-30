@@ -6,6 +6,8 @@ import { metadataForPath } from "@/lib/cms/metadata";
 import { getAllLocationSlugs, getLocationBySlug } from "@/lib/locations";
 import { buildCityOverview } from "@/lib/serviceAreas";
 
+export const revalidate = 3600;
+
 interface PageProps {
   params: Promise<{ city: string }>;
 }

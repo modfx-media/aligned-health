@@ -10,6 +10,8 @@ import {
   getPublishedSitePosts,
 } from "@/lib/ranked/site-posts";
 
+export const revalidate = 3600;
+
 export const alt = "Aligned Health article cover";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;

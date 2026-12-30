@@ -7,6 +7,7 @@ import {
   previewAdmin,
 } from "../fields";
 import { generatePrefixedPath } from "../hooks";
+import { revalidateCMSOnChange, revalidateCMSOnDelete } from "../revalidation";
 
 export const Locations: CollectionConfig = {
   slug: "locations",
@@ -51,6 +52,8 @@ export const Locations: CollectionConfig = {
   ],
   hooks: {
     beforeValidate: [generatePrefixedPath("/areas-we-serve")],
+    afterChange: [revalidateCMSOnChange],
+    afterDelete: [revalidateCMSOnDelete],
   },
   versions: draftVersions,
 };

@@ -3,6 +3,8 @@ import { CMSRoute } from "@/lib/cms/CMSRoute";
 import { DesignedAreasIndexPage } from "@/lib/cms/designed-pages";
 import { metadataForPath } from "@/lib/cms/metadata";
 
+export const revalidate = 3600;
+
 const PATH = "/areas-we-serve";
 const TITLE = "Areas We Serve · Chiropractor for Orange County · Aligned Health";
 const DESCRIPTION =

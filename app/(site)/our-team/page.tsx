@@ -3,6 +3,8 @@ import { CMSRoute } from "@/lib/cms/CMSRoute";
 import { DesignedTeamPage } from "@/lib/cms/designed-pages";
 import { metadataForPath } from "@/lib/cms/metadata";
 
+export const revalidate = 3600;
+
 const PATH = "/our-team";
 const TITLE = "Our Team · Dr. Dustin Hack & Dr. Tara Hadden";
 const DESCRIPTION =

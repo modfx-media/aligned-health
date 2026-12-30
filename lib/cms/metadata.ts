@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { publicMediaUrl } from "./media-url";
-import { queryRoutedContentByPath } from "./query";
-import { withCMS } from "./safe";
+import { queryRoutedContentOrFallback } from "./query";
 
 function seoFields(doc: Record<string, unknown>): Record<string, unknown> {
   const meta = doc.meta;
@@ -74,7 +73,15 @@ export async function metadataForPath(
   path: string,
   fallback: Metadata,
 ): Promise<Metadata> {
-  const routed = await withCMS(() => queryRoutedContentByPath(path), null);
+  const routed = await queryRoutedContentOrFallback(path);
   if (!routed) return fallback;
   return cmsMetadata(routed.doc, fallback);
+}
+
+/** Draft preview metadata. Always noindex so preview URLs stay out of search. */
+export function metadataForDraftDoc(doc: Record<string, unknown>): Metadata {
+  return {
+    ...cmsMetadata(doc, {}),
+    robots: { index: false, follow: false },
+  };
 }

@@ -4,7 +4,7 @@ import { DesignedSitemapPage } from "@/lib/cms/designed-pages";
 import { metadataForPath } from "@/lib/cms/metadata";
 
 
-export const revalidate = 300;
+export const revalidate = 3600;
 const PATH = "/sitemap";
 const TITLE = "Sitemap · Aligned Health";
 const DESCRIPTION =

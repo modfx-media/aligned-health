@@ -1,6 +1,6 @@
-import { draftMode } from "next/headers";
 import type { RoutingCollection } from "@/cms/fields";
 import { ROUTING_COLLECTIONS } from "@/cms/fields";
+import { cmsCached } from "./cache";
 import { getCMS } from "./payload";
 import { withCMS } from "./safe";
 
@@ -9,11 +9,55 @@ export type RoutedContent = {
   doc: Record<string, unknown>;
 };
 
+function depthFor(path: string): number {
+  return path.startsWith("/blog/") ? 2 : 0;
+}
+
+const findPublishedRoutedContent = cmsCached(
+  async (path: string): Promise<RoutedContent | null> => {
+    const payload = await getCMS();
+
+    for (const collection of ROUTING_COLLECTIONS) {
+      const result = await payload.find({
+        collection,
+        where: {
+          and: [{ path: { equals: path } }, { _status: { equals: "published" } }],
+        },
+        limit: 1,
+        depth: depthFor(path),
+        overrideAccess: false,
+      });
+      const doc = result.docs[0];
+      if (doc) {
+        return { collection, doc: doc as Record<string, unknown> };
+      }
+    }
+
+    return null;
+  },
+  ["cms-routed-content"],
+  ["cms-routed"],
+);
+
+/** Published lookup. Throws when the database read fails. */
 export async function queryRoutedContentByPath(
   path: string,
 ): Promise<RoutedContent | null> {
+  return findPublishedRoutedContent(path);
+}
+
+/** Designed-page fallback. A failed read is not stored in the ISR cache. */
+export async function queryRoutedContentOrFallback(
+  path: string,
+): Promise<RoutedContent | null> {
+  return withCMS(() => findPublishedRoutedContent(path), null);
+}
+
+/** Latest draft (or published) version. Only the /next/draft preview route calls this. */
+export async function queryDraftRoutedContentByPath(
+  path: string,
+): Promise<RoutedContent | null> {
   return withCMS(async () => {
-    const { isEnabled } = await draftMode();
     const payload = await getCMS();
 
     for (const collection of ROUTING_COLLECTIONS) {
@@ -21,9 +65,9 @@ export async function queryRoutedContentByPath(
         collection,
         where: { path: { equals: path } },
         limit: 1,
-        depth: path.startsWith("/blog/") ? 2 : 0,
-        draft: isEnabled,
-        overrideAccess: isEnabled,
+        depth: depthFor(path),
+        draft: true,
+        overrideAccess: true,
       });
       const doc = result.docs[0];
       if (doc) {
@@ -47,8 +91,8 @@ export type CMSSitemapFlags = {
   sourceUpdatedAt?: string;
 };
 
-export async function querySitemapFlags(): Promise<CMSSitemapFlags[]> {
-  return withCMS(async () => {
+const findSitemapFlags = cmsCached(
+  async (): Promise<CMSSitemapFlags[]> => {
     const payload = await getCMS();
     const flags: CMSSitemapFlags[] = [];
 
@@ -92,5 +136,12 @@ export async function querySitemapFlags(): Promise<CMSSitemapFlags[]> {
     }
 
     return flags;
-  }, []);
+  },
+  ["cms-sitemap-flags"],
+  ["cms-sitemap"],
+);
+
+/** Sitemap flags. Throws when the database read fails so a partial sitemap is not cached. */
+export async function querySitemapFlags(): Promise<CMSSitemapFlags[]> {
+  return findSitemapFlags();
 }

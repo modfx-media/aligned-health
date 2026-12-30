@@ -1,11 +1,15 @@
 import type { GlobalConfig } from "payload";
 import { authenticated } from "../access";
+import { revalidateCMSOnGlobalChange } from "../revalidation";
 
 export const Header: GlobalConfig = {
   slug: "header",
   access: {
     read: () => true,
     update: authenticated,
+  },
+  hooks: {
+    afterChange: [revalidateCMSOnGlobalChange],
   },
   fields: [
     {

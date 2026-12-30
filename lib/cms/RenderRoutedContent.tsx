@@ -1,4 +1,3 @@
-import { draftMode } from "next/headers";
 import { notFound } from "next/navigation";
 import { getServiceBySlug } from "@/lib/services";
 import { getLocationBySlug } from "@/lib/locations";
@@ -24,8 +23,10 @@ import type { RoutedContent } from "./query";
 
 export async function RenderRoutedContent({
   routed,
+  draft = false,
 }: {
   routed: RoutedContent;
+  draft?: boolean;
 }) {
   const { collection, doc } = routed;
 
@@ -69,17 +70,16 @@ export async function RenderRoutedContent({
   }
 
   if (collection === "posts") {
-    const { isEnabled } = await draftMode();
     const scheduled =
       typeof doc.datePublished === "string" && doc.datePublished
         ? doc.datePublished
         : typeof doc.createdAt === "string"
           ? doc.createdAt
           : "";
-    if (!isEnabled && !isPublishDateLive(scheduled)) notFound();
+    if (!draft && !isPublishDateLive(scheduled)) notFound();
 
     let post = mapPost(doc);
-    const sitePosts = await getPublishedSitePosts().catch(() => []);
+    const sitePosts = await getPublishedSitePosts();
     const merged = sitePosts.find((item) => item.slug === post.slug);
     if (merged) {
       post = {

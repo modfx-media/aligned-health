@@ -5,6 +5,8 @@ import { CMSRoute } from "@/lib/cms/CMSRoute";
 import { metadataForPath } from "@/lib/cms/metadata";
 import { getAllServiceSlugs, getServiceBySlug } from "@/lib/services";
 
+export const revalidate = 3600;
+
 interface PageProps {
   params: Promise<{ slug: string }>;
 }

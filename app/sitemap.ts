@@ -1,22 +1,40 @@
 import type { MetadataRoute } from "next";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 import { querySitemapFlags } from "@/lib/cms/query";
+import { isProductionBuild } from "@/lib/cms/safe";
 import { ROUTES, SITE_URL } from "@/lib/site";
-import { getPublishedSitePosts } from "@/lib/ranked/site-posts";
+import { loadPublishedSitePosts } from "@/lib/ranked/site-posts";
+import { getAllPosts } from "@/lib/blog";
 import { getAllServices } from "@/lib/services";
 import { LOCATIONS } from "@/lib/locations";
 import { missingCmsPostPaths } from "@/lib/sitemap-posts";
+import { isPublishDateLive } from "@/lib/publish-date";
+import type { CMSSitemapFlags } from "@/lib/cms/query";
+import type { BlogPost } from "@/lib/blog";
 
 /**
  * Sitemap lists URLs only. Google ignores changefreq and priority.
  * lastmod is omitted on static routes so we do not stamp every URL as "today".
  * Blog posts keep lastmod from their real publish/modified dates.
  * Published CMS flags can hide a URL (noIndex / excludeFromSitemap).
+ *
+ * Runtime reads are strict: a failed CMS or blog read throws so Next keeps
+ * the previous sitemap. During `next build`, a failed read falls back to the
+ * designed URL list so the build can finish.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const posts = await getPublishedSitePosts();
-  const flags = await querySitemapFlags();
+  let posts: BlogPost[];
+  let flags: CMSSitemapFlags[];
+  try {
+    posts = await loadPublishedSitePosts();
+    flags = await querySitemapFlags();
+  } catch (error) {
+    if (!isProductionBuild()) throw error;
+    console.error("[sitemap] build read failed, using designed URLs", error);
+    posts = getAllPosts().filter((post) => isPublishDateLive(post.datePublished));
+    flags = [];
+  }
   const flagsByPath = new Map(flags.map((flag) => [flag.path, flag]));
 
   const staticEntries: MetadataRoute.Sitemap = ROUTES.map((path) => ({

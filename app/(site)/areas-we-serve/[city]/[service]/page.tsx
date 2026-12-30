@@ -10,6 +10,8 @@ import {
 import { getAllLocationSlugs, getLocationBySlug } from "@/lib/locations";
 import { buildServiceAreaContent } from "@/lib/serviceAreas";
 
+export const revalidate = 3600;
+
 interface PageProps {
   params: Promise<{ city: string; service: string }>;
 }
