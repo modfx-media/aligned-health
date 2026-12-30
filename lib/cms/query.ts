@@ -39,7 +39,15 @@ const findPublishedRoutedContent = cmsCached(
   ["cms-routed"],
 );
 
+/** Published lookup. Throws when the database read fails. */
 export async function queryRoutedContentByPath(
+  path: string,
+): Promise<RoutedContent | null> {
+  return findPublishedRoutedContent(path);
+}
+
+/** Designed-page fallback. A failed read is not stored in the ISR cache. */
+export async function queryRoutedContentOrFallback(
   path: string,
 ): Promise<RoutedContent | null> {
   return withCMS(() => findPublishedRoutedContent(path), null);
@@ -133,6 +141,7 @@ const findSitemapFlags = cmsCached(
   ["cms-sitemap"],
 );
 
+/** Sitemap flags. Throws when the database read fails so a partial sitemap is not cached. */
 export async function querySitemapFlags(): Promise<CMSSitemapFlags[]> {
-  return withCMS(() => findSitemapFlags(), []);
+  return findSitemapFlags();
 }

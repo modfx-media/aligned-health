@@ -38,14 +38,13 @@ export async function fetchGoogleDocHtml(url: string | null | undefined): Promis
   })
 
   if (!res.ok) {
-    console.error(`[ranked] Google Doc export ${res.status} for ${id}`)
-    return null
+    throw new Error(`[ranked] Google Doc export ${res.status} for ${id}`)
   }
 
   const html = await res.text()
   const body = extractDocBody(html)
   if (!body) {
-    console.error(`[ranked] Google Doc ${id} is not publicly readable (share: anyone with the link)`)
+    throw new Error(`[ranked] Google Doc ${id} is not publicly readable`)
   }
   return body
 }

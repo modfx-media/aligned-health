@@ -3,6 +3,7 @@ import { getAllPosts } from '@/lib/blog'
 import { isSharedDefaultCover } from '@/lib/cms/media-url'
 import { getPublishedCmsPosts, mergePostsBySlug } from '@/lib/cms/posts'
 import { isPublishDateLive, spaceWeeklyPublishDates } from '@/lib/publish-date'
+import { serveUncachedFallback } from '@/lib/cms/safe'
 import { getPublishedBlogPosts } from './posts'
 import type { BlogPostData } from './types'
 
@@ -107,7 +108,14 @@ export function rankedPostToSitePost(post: BlogPostData): BlogPost {
   }
 }
 
-export async function getPublishedSitePosts(): Promise<BlogPost[]> {
+function localSitePosts(): BlogPost[] {
+  return spaceWeeklyPublishDates(
+    [...getAllPosts()].filter((post) => isPublishDateLive(post.datePublished)),
+  )
+}
+
+/** Throws when Ranked, Google Docs, or the CMS read fails. */
+export async function loadPublishedSitePosts(): Promise<BlogPost[]> {
   const local = [...getAllPosts()]
   const published = await getPublishedBlogPosts()
   const localBySlug = new Map(local.map((post) => [post.slug, post]))
@@ -147,6 +155,19 @@ export async function getPublishedSitePosts(): Promise<BlogPost[]> {
     isPublishDateLive(post.datePublished),
   )
   return spaceWeeklyPublishDates(live)
+}
+
+/**
+ * Public post list. A failed read falls back to the hardcoded articles for
+ * this request only, so the fallback list is not stored in the ISR cache.
+ */
+export async function getPublishedSitePosts(): Promise<BlogPost[]> {
+  try {
+    return await loadPublishedSitePosts()
+  } catch (error) {
+    console.error('[blog] published post list failed', error)
+    return serveUncachedFallback(localSitePosts())
+  }
 }
 
 export async function getPublishedSitePost(slug: string): Promise<BlogPost | undefined> {

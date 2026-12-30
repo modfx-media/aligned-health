@@ -32,7 +32,7 @@ export async function resolveThisSiteProjectId(): Promise<string | undefined> {
   const thisHost = hostOf(SITE_ORIGIN)
   if (!thisHost) return undefined
 
-  const projects = await listRankedProjects().catch(() => [])
+  const projects = await listRankedProjects()
   const matching = projects.filter((project) => {
     const website = projectWebsite(project)
     if (!website) return false

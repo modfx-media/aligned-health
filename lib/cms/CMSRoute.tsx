@@ -1,4 +1,4 @@
-import { queryRoutedContentByPath } from "./query";
+import { queryRoutedContentOrFallback } from "./query";
 import { RenderRoutedContent } from "./RenderRoutedContent";
 
 export async function CMSRoute({
@@ -8,7 +8,7 @@ export async function CMSRoute({
   path: string;
   children: React.ReactNode;
 }) {
-  const routed = await queryRoutedContentByPath(path);
+  const routed = await queryRoutedContentOrFallback(path);
 
   if (!routed) return children;
 

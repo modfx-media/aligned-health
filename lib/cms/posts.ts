@@ -4,7 +4,6 @@ import { isSharedDefaultCover } from "./media-url";
 import { cmsCached } from "./cache";
 import { getCMS } from "./payload";
 import { mapPost } from "./mappers";
-import { withCMS } from "./safe";
 
 export function mergePostsBySlug(
   fallback: readonly BlogPost[],
@@ -56,9 +55,9 @@ const findPublishedCmsPosts = cmsCached(
   ["cms-posts"],
 );
 
-/** Published Payload posts. Hardcoded articles stay in place when the DB is down. */
+/** Published Payload posts. Throws when the database read fails. */
 export async function getPublishedCmsPosts(): Promise<BlogPost[]> {
-  const posts = await withCMS(() => findPublishedCmsPosts(), []);
+  const posts = await findPublishedCmsPosts();
   return posts.filter(
     (post) => post.slug && post.title && isPublishDateLive(post.datePublished),
   );

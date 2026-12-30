@@ -79,7 +79,7 @@ export async function RenderRoutedContent({
     if (!draft && !isPublishDateLive(scheduled)) notFound();
 
     let post = mapPost(doc);
-    const sitePosts = await getPublishedSitePosts().catch(() => []);
+    const sitePosts = await getPublishedSitePosts();
     const merged = sitePosts.find((item) => item.slug === post.slug);
     if (merged) {
       post = {
