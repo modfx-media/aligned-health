@@ -8,6 +8,7 @@ import {
   previewAdmin,
 } from "../fields";
 import { generatePagePath } from "../hooks";
+import { revalidateCMSOnChange, revalidateCMSOnDelete } from "../revalidation";
 
 export const Pages: CollectionConfig = {
   slug: "pages",
@@ -64,6 +65,8 @@ export const Pages: CollectionConfig = {
   ],
   hooks: {
     beforeValidate: [generatePagePath],
+    afterChange: [revalidateCMSOnChange],
+    afterDelete: [revalidateCMSOnDelete],
   },
   versions: draftVersions,
 };

@@ -1,5 +1,6 @@
 import type { GlobalConfig } from "payload";
 import { authenticated } from "../access";
+import { revalidateCMSOnGlobalChange } from "../revalidation";
 
 export const SiteSettings: GlobalConfig = {
   slug: "site-settings",
@@ -7,6 +8,9 @@ export const SiteSettings: GlobalConfig = {
   access: {
     read: () => true,
     update: authenticated,
+  },
+  hooks: {
+    afterChange: [revalidateCMSOnGlobalChange],
   },
   fields: [
     { name: "name", type: "text" },

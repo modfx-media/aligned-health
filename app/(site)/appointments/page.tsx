@@ -3,6 +3,8 @@ import { CMSRoute } from "@/lib/cms/CMSRoute";
 import { DesignedAppointmentsPage } from "@/lib/cms/designed-pages";
 import { metadataForPath } from "@/lib/cms/metadata";
 
+export const revalidate = 3600;
+
 const PATH = "/appointments";
 const TITLE = "Existing Patient Appointments · Aligned Health Laguna Hills";
 const DESCRIPTION =

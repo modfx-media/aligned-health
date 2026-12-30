@@ -3,6 +3,8 @@ import { CMSRoute } from "@/lib/cms/CMSRoute";
 import { DesignedAboutPage } from "@/lib/cms/designed-pages";
 import { metadataForPath } from "@/lib/cms/metadata";
 
+export const revalidate = 3600;
+
 const PATH = "/about";
 const TITLE = "About Aligned Health · Chiropractors in Laguna Hills, CA";
 const DESCRIPTION =

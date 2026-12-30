@@ -8,6 +8,7 @@ import {
   stringListField,
 } from "../fields";
 import { generatePrefixedPath } from "../hooks";
+import { revalidateCMSOnChange, revalidateCMSOnDelete } from "../revalidation";
 
 export const Posts: CollectionConfig = {
   slug: "posts",
@@ -91,6 +92,8 @@ export const Posts: CollectionConfig = {
   ],
   hooks: {
     beforeValidate: [generatePrefixedPath("/blog")],
+    afterChange: [revalidateCMSOnChange],
+    afterDelete: [revalidateCMSOnDelete],
   },
   versions: draftVersions,
 };

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { draftMode } from "next/headers";
 import { notFound } from "next/navigation";
 import { BlogPostDetailView } from "@/lib/cms/catalog-views";
 import { CMSRoute } from "@/lib/cms/CMSRoute";
@@ -13,7 +12,7 @@ import {
   getPublishedSitePosts,
 } from "@/lib/ranked/site-posts";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 export const dynamicParams = true;
 
 interface PageProps {
@@ -75,20 +74,16 @@ function cmsSchedule(doc: Record<string, unknown> | undefined): string {
 
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params;
-  const { isEnabled: draft } = await draftMode();
   const posts = await getPublishedSitePosts();
   let post = posts.find((item) => item.slug === slug);
   if (!post) {
     const routed = await queryRoutedContentByPath(`/blog/${slug}`);
     const scheduled = cmsSchedule(routed?.doc);
-    if (
-      routed?.collection === "posts" &&
-      (draft || isPublishDateLive(scheduled))
-    ) {
+    if (routed?.collection === "posts" && isPublishDateLive(scheduled)) {
       post = mapPost(routed.doc);
     }
   }
-  if (!post || (!draft && !isPublishDateLive(post.datePublished))) notFound();
+  if (!post || !isPublishDateLive(post.datePublished)) notFound();
 
   const related = posts.filter((item) => item.slug !== post.slug).slice(0, 3);
 

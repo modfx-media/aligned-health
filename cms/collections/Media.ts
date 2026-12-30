@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { authenticated } from "../access";
+import { revalidateCMSOnChange, revalidateCMSOnDelete } from "../revalidation";
 
 export const Media: CollectionConfig = {
   slug: "media",
@@ -19,4 +20,8 @@ export const Media: CollectionConfig = {
     },
   ],
   upload: true,
+  hooks: {
+    afterChange: [revalidateCMSOnChange],
+    afterDelete: [revalidateCMSOnDelete],
+  },
 };

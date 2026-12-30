@@ -78,3 +78,11 @@ export async function metadataForPath(
   if (!routed) return fallback;
   return cmsMetadata(routed.doc, fallback);
 }
+
+/** Draft preview metadata. Always noindex so preview URLs stay out of search. */
+export function metadataForDraftDoc(doc: Record<string, unknown>): Metadata {
+  return {
+    ...cmsMetadata(doc, {}),
+    robots: { index: false, follow: false },
+  };
+}

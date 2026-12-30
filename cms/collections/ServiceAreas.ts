@@ -8,6 +8,7 @@ import {
   stringListField,
 } from "../fields";
 import { generateServiceAreaPath } from "../hooks";
+import { revalidateCMSOnChange, revalidateCMSOnDelete } from "../revalidation";
 
 export const ServiceAreas: CollectionConfig = {
   slug: "service-areas",
@@ -54,6 +55,8 @@ export const ServiceAreas: CollectionConfig = {
   ],
   hooks: {
     beforeValidate: [generateServiceAreaPath],
+    afterChange: [revalidateCMSOnChange],
+    afterDelete: [revalidateCMSOnDelete],
   },
   versions: draftVersions,
 };
